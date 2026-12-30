@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#173b57">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>قانون الراعي</title>
+<style>
+:root{font-family:Tahoma,Arial,sans-serif;color:#172b3a;background:#f2f5f7}*{box-sizing:border-box}body{margin:0;padding:20px}.wrap{max-width:520px;margin:0 auto}.head{background:#173b57;color:#fff;padding:22px;border-radius:18px 18px 8px 8px;text-align:center}.head h1{font-size:25px;margin:0 0 8px}.head p{margin:0;font-size:14px;opacity:.9}.panel{background:white;padding:18px;border-radius:8px 8px 18px 18px;box-shadow:0 5px 22px #19384d12}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{margin-bottom:14px}.field label{display:block;font-weight:bold;font-size:14px;margin-bottom:6px}.field input{width:100%;padding:12px;border:1px solid #cbd5dc;border-radius:10px;font-size:17px;direction:ltr;text-align:center;background:#fff}.section{font-weight:bold;margin:15px 0 10px;color:#173b57}.btns{display:flex;gap:10px;margin-top:8px}button{border:0;border-radius:10px;padding:13px 16px;font-size:16px;font-weight:bold;cursor:pointer}.calc{background:#176b50;color:white;flex:1}.reset{background:#e9eef2;color:#243b4b}.result{margin-top:16px;padding:16px;background:#eef7f3;border:1px solid #c7e4d7;border-radius:12px;display:none}.result small{color:#466457}.number{font-size:30px;font-weight:bold;color:#126344;direction:ltr;text-align:center;margin:8px}.steps{font-size:13px;line-height:1.8;color:#40515c;direction:ltr;text-align:left;overflow-wrap:anywhere}.note{font-size:12px;color:#657680;margin-top:14px;line-height:1.7} @media(max-width:380px){body{padding:10px}.grid{gap:8px}.field input{padding:10px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="head"><h1>قانون الراعي</h1><p>التحويل العام بين نظامين للقياس</p></header>
+<main class="panel">
+<div class="section">النظام الأول</div>
+<div class="grid">
+<div class="field"><label for="a1">قيمة البداية</label><input id="a1" type="number" step="any" value="90"></div>
+<div class="field"><label for="b1">قيمة النهاية</label><input id="b1" type="number" step="any" value="45"></div>
+</div>
+<div class="section">النظام الثاني</div>
+<div class="grid">
+<div class="field"><label for="a2">قيمة البداية</label><input id="a2" type="number" step="any" value="2.5"></div>
+<div class="field"><label for="b2">قيمة النهاية</label><input id="b2" type="number" step="any" value="10"></div>
+</div>
+<div class="field"><label for="x">القيمة المراد تحويلها من النظام الأول</label><input id="x" type="number" step="any" value="78.75"></div>
+<div class="btns"><button class="calc" id="go">احسب التحويل</button><button class="reset" id="clear">مسح</button></div>
+<section class="result" id="result" aria-live="polite"><small>نتيجة التحويل في النظام الثاني</small><div class="number" id="y">4.375</div><div class="steps" id="steps"></div></section>
+<p class="note">تُحسب النتيجة بتحويل خطي بين نقطتي البداية والنهاية في كل نظام. يمكنك تغيير القيم لتناسب أي نظامين مستقلين.</p>
+</main></div>
+<script>
+const ids=['a1','b1','a2','b2','x'];
+const get=id=>Number(document.getElementById(id).value);
+function fmt(n){return Number(n.toPrecision(12)).toString()}
+document.getElementById('go').addEventListener('click',()=>{
+ const [a1,b1,a2,b2,x]=ids.map(get);
+ if(ids.some(id=>document.getElementById(id).value.trim()==='')||![a1,b1,a2,b2,x].every(Number.isFinite)){alert('يرجى إدخال جميع القيم بصورة صحيحة.');return}
+ if(a1===b1){alert('بداية النظام الأول ونهايته يجب ألا تكونا متساويتين.');return}
+ const k=(b2-a2)/(b1-a1), y=a2+(x-a1)*k;
+ document.getElementById('y').textContent=fmt(y);
+ document.getElementById('steps').textContent=`المعامل = (${fmt(b2)} − ${fmt(a2)}) ÷ (${fmt(b1)} − ${fmt(a1)}) = ${fmt(k)}\nالنتيجة = ${fmt(a2)} + (${fmt(x)} − ${fmt(a1)}) × ${fmt(k)} = ${fmt(y)}`;
+ document.getElementById('result').style.display='block';
+});
+document.getElementById('clear').addEventListener('click',()=>{ids.forEach(id=>document.getElementById(id).value='');document.getElementById('result').style.display='none'});
+document.getElementById('go').click();
+if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{})); }
+</script>
+</body></html>
